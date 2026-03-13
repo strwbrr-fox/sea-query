@@ -1,6 +1,56 @@
+use std::collections::{BTreeMap, HashMap};
+
+use serde::de::Deserialize;
+
 use super::*;
 
 type_to_box_value!(Json, Json, Json);
+
+macro_rules! map_to_json_value {
+    ($name:ident) => {
+        impl<K, V> From<$name<K, V>> for Value
+        where
+            $name<K, V>: serde::Serialize,
+        {
+            fn from(x: $name<K, V>) -> Self {
+                Value::Json(serde_json::to_value(x).ok().map(Box::new))
+            }
+        }
+
+        impl<K, V> Nullable for $name<K, V> {
+            fn null() -> Value {
+                Value::Json(None)
+            }
+        }
+
+        impl<K, V> ValueType for $name<K, V>
+        where
+            for<'de> $name<K, V>: Deserialize<'de>,
+        {
+            fn try_from(v: Value) -> Result<Self, ValueTypeErr> {
+                match v {
+                    Value::Json(Some(x)) => serde_json::from_value(*x).map_err(|_| ValueTypeErr),
+                    _ => Err(ValueTypeErr),
+                }
+            }
+
+            fn type_name() -> String {
+                stringify!($name<K, V>).to_owned()
+            }
+
+            fn array_type() -> ArrayType {
+                ArrayType::Json
+            }
+
+            fn column_type() -> ColumnType {
+                ColumnType::Json
+            }
+        }
+    };
+}
+
+map_to_json_value!(BTreeMap);
+map_to_json_value!(HashMap);
 
 impl Value {
     pub fn is_json(&self) -> bool {

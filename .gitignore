@@ -3,6 +3,7 @@ firedbg
 Cargo.lock
 *.sublime*
 .vscode
+.zed
 wip/
 .idea/*
 .DS_Store

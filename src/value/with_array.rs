@@ -25,6 +25,12 @@ impl NotU8 for Vec<u8> {}
 #[cfg(feature = "with-json")]
 impl NotU8 for Json {}
 
+#[cfg(feature = "with-json")]
+impl<K, V> NotU8 for std::collections::BTreeMap<K, V> {}
+
+#[cfg(feature = "with-json")]
+impl<K, V> NotU8 for std::collections::HashMap<K, V> {}
+
 #[cfg(feature = "with-chrono")]
 impl NotU8 for NaiveDate {}
 

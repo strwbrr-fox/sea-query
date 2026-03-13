@@ -79,7 +79,7 @@ serde = [
 ]
 thread-safe = []
 with-chrono = ["chrono"]
-with-json = ["serde_json"]
+with-json = ["serde_json", "serde"]
 with-rust_decimal = ["rust_decimal"]
 with-bigdecimal = ["bigdecimal"]
 with-uuid = ["uuid"]
